@@ -1,0 +1,175 @@
+
+package gr.dit.hua.courier.core.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.URL;
+
+import java.time.Instant;
+
+@Entity
+@Table(name = "deliveries")
+public class Delivery {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "Tracking ID is required")
+    @Size(min = 6, max = 64, message = "Tracking ID must be between 6 and 64 characters")
+    @Column(nullable = false, unique = true, length = 64)
+    private String trackingId;
+
+    @NotNull(message = "Order ID is required")
+    @Positive(message = "Order ID must be positive")
+    @Column(nullable = false)
+    private Long orderId;
+
+    @NotBlank(message = "Pickup address is required")
+    @Size(max = 500, message = "Pickup address cannot exceed 500 characters")
+    @Column(nullable = false, length = 500)
+    private String pickupAddress;
+
+    @NotBlank(message = "Delivery address is required")
+    @Size(max = 500, message = "Delivery address cannot exceed 500 characters")
+    @Column(nullable = false, length = 500)
+    private String deliveryAddress;
+
+    @Pattern(regexp = "^\\+?[0-9 ()-]{7,20}$", message = "Invalid customer phone number")
+    @Column(length = 20)
+    private String customerPhone;
+
+    @NotBlank(message = "Callback URL is required")
+    @URL(message = "Callback URL must be a valid URL")
+    @Size(max = 2048, message = "Callback URL is too long")
+    @Column(nullable = false, length = 2048)
+    private String callbackUrl;
+
+    @NotNull(message = "Delivery status is required")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private DeliveryStatus status;
+
+    @PositiveOrZero(message = "Estimated minutes cannot be negative")
+    @Column(nullable = false)
+    private int estimatedMinutes;
+
+
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    private Instant deliveredAt;
+
+    public Delivery() {
+    }
+
+    public Delivery(String trackingId, Long orderId, String pickupAddress, String deliveryAddress, String customerPhone, String callbackUrl, DeliveryStatus status, int estimatedMinutes) {
+        this.trackingId = trackingId;
+        this.orderId = orderId;
+        this.pickupAddress = pickupAddress;
+        this.deliveryAddress = deliveryAddress;
+        this.customerPhone = customerPhone;
+        this.callbackUrl = callbackUrl;
+        this.status = status;
+        this.estimatedMinutes = estimatedMinutes;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+
+        if (status == null) {
+            status = DeliveryStatus.PENDING;
+        }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTrackingId() {
+        return trackingId;
+    }
+
+    public void setTrackingId(String trackingId) {
+        this.trackingId = trackingId;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+
+    public String getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public void setDeliveryAddress(String deliveryAddress) {
+        this.deliveryAddress = deliveryAddress;
+    }
+
+    public String getCustomerPhone() {
+        return customerPhone;
+    }
+
+    public void setCustomerPhone(String customerPhone) {
+        this.customerPhone = customerPhone;
+    }
+
+    public String getCallbackUrl() {
+        return callbackUrl;
+    }
+
+    public void setCallbackUrl(String callbackUrl) {
+        this.callbackUrl = callbackUrl;
+    }
+
+    public DeliveryStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(DeliveryStatus status) {
+        this.status = status;
+    }
+
+    public int getEstimatedMinutes() {
+        return estimatedMinutes;
+    }
+
+    public void setEstimatedMinutes(int estimatedMinutes) {
+        this.estimatedMinutes = estimatedMinutes;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    public void setDeliveredAt(Instant deliveredAt) {
+        this.deliveredAt = deliveredAt;
+    }
+}
