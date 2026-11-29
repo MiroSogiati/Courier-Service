@@ -24,5 +24,9 @@ public record DeliveryRequest(
         @NotBlank(message = "Callback URL is required")
         @URL(message = "Callback URL must be a valid URL")
         @Size(max = 2048)
-        String callbackUrl
+        String callbackUrl,
+
+        @NotBlank
+        @Size(min = 6, max = 128)
+        String idempotencyKey
 ) {}

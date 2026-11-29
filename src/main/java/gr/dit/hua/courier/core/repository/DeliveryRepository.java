@@ -5,4 +5,5 @@ import java.util.Optional;
 
 public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
     Optional<Delivery> findByTrackingId(String trackingId);
+    Optional<Delivery> findByIdempotencyKey(String idempotencyKey);
 }

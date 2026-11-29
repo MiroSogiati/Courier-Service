@@ -1,4 +1,3 @@
-
 package gr.dit.hua.courier.core.model;
 
 import jakarta.persistence.*;
@@ -14,6 +13,11 @@ public class Delivery {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "Idempotency key is required")
+    @Size(min = 6, max = 128, message = "Idempotency key must be between 6 and 128 characters")
+    @Column(nullable = false, unique = true, length = 128)
+    private String idempotencyKey;
 
     @NotBlank(message = "Tracking ID is required")
     @Size(min = 6, max = 64, message = "Tracking ID must be between 6 and 64 characters")
@@ -54,7 +58,6 @@ public class Delivery {
     @Column(nullable = false)
     private int estimatedMinutes;
 
-
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -63,7 +66,10 @@ public class Delivery {
     public Delivery() {
     }
 
-    public Delivery(String trackingId, Long orderId, String pickupAddress, String deliveryAddress, String customerPhone, String callbackUrl, DeliveryStatus status, int estimatedMinutes) {
+    public Delivery(String idempotencyKey, String trackingId, Long orderId, String pickupAddress,
+                    String deliveryAddress, String customerPhone, String callbackUrl,
+                    DeliveryStatus status, int estimatedMinutes) {
+        this.idempotencyKey = idempotencyKey;
         this.trackingId = trackingId;
         this.orderId = orderId;
         this.pickupAddress = pickupAddress;
@@ -79,7 +85,6 @@ public class Delivery {
         if (createdAt == null) {
             createdAt = Instant.now();
         }
-
         if (status == null) {
             status = DeliveryStatus.PENDING;
         }
@@ -91,6 +96,14 @@ public class Delivery {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
     }
 
     public String getTrackingId() {
