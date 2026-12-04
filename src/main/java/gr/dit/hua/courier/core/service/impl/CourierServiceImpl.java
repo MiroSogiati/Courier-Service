@@ -8,6 +8,7 @@ import gr.dit.hua.courier.core.repository.DeliveryRepository;
 import gr.dit.hua.courier.core.service.CourierService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class CourierServiceImpl implements CourierService {
     private static final Logger log = LoggerFactory.getLogger(CourierServiceImpl.class);
     private final DeliveryRepository deliveryRepository;
     private final RestClient restClient;
+    private final String callbackToken ;
 
     /**
      * Creates the service with its repository and configured HTTP client.
@@ -42,13 +44,19 @@ public class CourierServiceImpl implements CourierService {
      */
     public CourierServiceImpl(
             final DeliveryRepository deliveryRepository,
-            final RestClient.Builder restClientBuilder) {
+            final RestClient.Builder restClientBuilder,
+            @Value("${courier.callback-token}") final String callbackToken) {
 
         if (deliveryRepository == null) throw new IllegalArgumentException("DeliveryRepository must not be null");
         if (restClientBuilder == null) throw new IllegalArgumentException("RestClient.Builder must not be null");
+        if (callbackToken == null || callbackToken.isBlank()){
+            throw new IllegalArgumentException("Courier Callback Token must not be blank.");
+        }
 
         this.deliveryRepository = deliveryRepository;
         this.restClient = restClientBuilder.build();
+        this.callbackToken = callbackToken ;
+
     }
 
     /**
@@ -206,11 +214,8 @@ public class CourierServiceImpl implements CourierService {
             restClient.post()
                     .uri(callbackUrl)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(response)
-                    .retrieve()
-                    // The callback response body is not needed by this service.
-                    .toBodilessEntity();
-
+                    .header("X-Courier-Callback-Token", callbackToken)
+                    .body(response) ;
             log.info(
                     "Successfully sent delivery callback for trackingId={} to {}",
                     delivery.getTrackingId(),

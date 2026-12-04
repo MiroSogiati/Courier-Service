@@ -8,9 +8,8 @@ spring:
     name: courier-service
   security:
     user:
-      name: ${COURIER_API_USERNAME}
-      password: ${COURIER_API_PASSWORD}
-
+      name: ${COURIER_API_USERNAME:courier}
+      password: ${COURIER_API_PASSWORD:courier123}
   datasource:
     url: jdbc:h2:mem:courierdb;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
@@ -24,3 +23,6 @@ spring:
     hibernate:
       ddl-auto: create-drop #dev only
     show-sql: true
+
+courier:
+  callback-token: ${COURIER_CALLBACK_TOKEN}
