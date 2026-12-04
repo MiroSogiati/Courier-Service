@@ -18,6 +18,12 @@ import org.springframework.web.bind.annotation.*;
 public class CourierController {
 
     private final CourierService courierService;
+
+    /**
+     * Creates the REST controller with its delivery service.
+     *
+     * @param courierService service that handles delivery operations
+     */
     public CourierController(final CourierService courierService) {this.courierService = courierService;}
 
     /**

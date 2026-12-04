@@ -86,7 +86,7 @@ The `idempotencyKey` must contain 6–128 characters. Reusing the same key with 
   "pickupAddress": "Restaurant address",
   "deliveryAddress": "Customer address",
   "customerPhone": "+306900000000",
-  "callbackUrl": "http://localhost:8080/api/callback",
+  "callbackUrl": "http://localhost:8080/api/v1/courier/callback",
   "idempotencyKey": "foodie-order-123"
 }
 ```

@@ -6,6 +6,10 @@ import org.hibernate.validator.constraints.URL;
 
 import java.time.Instant;
 
+/**
+ * Persisted courier delivery, including its lifecycle, tracking details,
+ * idempotency key, and callback destination.
+ */
 @Entity
 @Table(name = "deliveries")
 public class Delivery {
@@ -63,11 +67,24 @@ public class Delivery {
 
     private Instant deliveredAt;
 
+    /** Creates an empty entity instance for JPA. */
     public Delivery() {
     }
 
-    public Delivery(String idempotencyKey, String trackingId, Long orderId, String pickupAddress,
-                    String deliveryAddress, String customerPhone, String callbackUrl,
+    /**
+     * Creates a delivery with the supplied tracking and dispatch details.
+     *
+     * @param idempotencyKey caller-provided key used to prevent duplicate creation
+     * @param trackingId public tracking identifier
+     * @param orderId associated Foodie order ID
+     * @param pickupAddress courier pickup location
+     * @param deliveryAddress customer delivery location
+     * @param customerPhone customer phone number, when provided
+     * @param callbackUrl Foodie endpoint notified when delivery completes
+     * @param status initial delivery status
+     * @param estimatedMinutes estimated time to delivery, in minutes
+     */
+    public Delivery(String idempotencyKey, String trackingId, Long orderId, String pickupAddress, String deliveryAddress, String customerPhone, String callbackUrl,
                     DeliveryStatus status, int estimatedMinutes) {
         this.idempotencyKey = idempotencyKey;
         this.trackingId = trackingId;
@@ -80,6 +97,9 @@ public class Delivery {
         this.estimatedMinutes = estimatedMinutes;
     }
 
+    /**
+     * Initializes creation time and the default status before the entity is inserted.
+     */
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {

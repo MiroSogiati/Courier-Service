@@ -1,5 +1,8 @@
 package gr.dit.hua.courier.core.model;
 
+/**
+ * Lifecycle states supported by a courier delivery.
+ */
 public enum DeliveryStatus {
     PENDING,
     ASSIGNED,
@@ -9,6 +12,13 @@ public enum DeliveryStatus {
     CANCELLED,
     FAILED;
 
+    /**
+     * Checks whether this state may transition directly to the requested state.
+     * Terminal states do not allow further transitions.
+     *
+     * @param next requested next state
+     * @return {@code true} when the transition is allowed; otherwise {@code false}
+     */
     public boolean canTransitionTo(DeliveryStatus next) {
         if (next == null) {
             return false;

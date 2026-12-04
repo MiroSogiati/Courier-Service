@@ -42,10 +42,7 @@ public class CourierServiceImpl implements CourierService {
      * @param restClientBuilder builder configured with callback timeouts
      * @throws IllegalArgumentException if a required dependency is null
      */
-    public CourierServiceImpl(
-            final DeliveryRepository deliveryRepository,
-            final RestClient.Builder restClientBuilder,
-            @Value("${courier.callback-token}") final String callbackToken) {
+    public CourierServiceImpl(final DeliveryRepository deliveryRepository, final RestClient.Builder restClientBuilder, @Value("${courier.callback-token}") final String callbackToken) {
 
         if (deliveryRepository == null) throw new IllegalArgumentException("DeliveryRepository must not be null");
         if (restClientBuilder == null) throw new IllegalArgumentException("RestClient.Builder must not be null");
@@ -72,19 +69,14 @@ public class CourierServiceImpl implements CourierService {
     @Override
     public DeliveryResponse deliverOrder(final DeliveryRequest request) {
         if (request == null) throw new IllegalArgumentException("Delivery request must not be null");
-
-
         if (request.idempotencyKey() == null || request.idempotencyKey().isBlank()) return createAndSaveDelivery(request);
-
-
         String key = request.idempotencyKey().trim();
         Optional<Delivery> existing = deliveryRepository.findByIdempotencyKey(key);
 
         if (existing.isPresent()) {
             Delivery delivery = existing.get();
 
-            boolean sameRequest =
-                    Objects.equals(delivery.getOrderId(), request.orderId())
+            boolean sameRequest = Objects.equals(delivery.getOrderId(), request.orderId())
                             && Objects.equals(delivery.getPickupAddress(), request.pickupAddress())
                             && Objects.equals(delivery.getDeliveryAddress(), request.deliveryAddress())
                             && Objects.equals(delivery.getCustomerPhone(), request.customerPhone())
@@ -142,12 +134,7 @@ public class CourierServiceImpl implements CourierService {
     @Override
     @Transactional(readOnly = true)
     public DeliveryResponse getDeliveryByTrackingId(final String trackingId) {
-        Delivery delivery = deliveryRepository
-                .findByTrackingId(trackingId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Delivery not found"));
-
+        Delivery delivery = deliveryRepository.findByTrackingId(trackingId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery not found"));
         return toResponse(delivery);
     }
 
@@ -177,12 +164,7 @@ public class CourierServiceImpl implements CourierService {
     @Override
     public DeliveryResponse updateStatus(final String trackingId, final DeliveryStatus targetStatus) {
 
-        Delivery delivery = deliveryRepository
-                .findByTrackingId(trackingId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Delivery not found"));
-
+        Delivery delivery = deliveryRepository.findByTrackingId(trackingId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery not found"));
         DeliveryStatus currentStatus = delivery.getStatus();
 
         if (!currentStatus.canTransitionTo(targetStatus)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Invalid delivery status transition: " + currentStatus + " -> " + targetStatus);
@@ -215,7 +197,9 @@ public class CourierServiceImpl implements CourierService {
                     .uri(callbackUrl)
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("X-Courier-Callback-Token", callbackToken)
-                    .body(response) ;
+                    .body(response)
+                    .retrieve()
+                    .toBodilessEntity();
             log.info(
                     "Successfully sent delivery callback for trackingId={} to {}",
                     delivery.getTrackingId(),

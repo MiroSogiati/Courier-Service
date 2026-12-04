@@ -5,6 +5,16 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.URL;
 
+/**
+ * Validated request data required to create or idempotently replay a delivery.
+ *
+ * @param orderId Foodie order ID associated with the delivery
+ * @param pickupAddress restaurant pickup address
+ * @param deliveryAddress customer delivery address
+ * @param customerPhone optional customer phone number
+ * @param callbackUrl Foodie endpoint called when delivery is completed
+ * @param idempotencyKey caller-provided key used to prevent duplicate deliveries
+ */
 public record DeliveryRequest(
         @NotNull(message = "Order ID is required")
         @Positive(message = "Order ID must be positive")
